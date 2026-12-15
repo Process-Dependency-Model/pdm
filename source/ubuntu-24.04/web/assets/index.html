@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Kiran Prasad
+  SPDX-License-Identifier: Apache-2.0
+-->
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>PDM | Process Dependency Model</title>
+<link rel="stylesheet" href="/assets/dashboard.css">
+</head>
+<body>
+<div id="dashboard-shell" class="container auth-locked">
+<header>
+  <div class="brand">
+    <img class="brand-logo" src="/assets/pdm-logo.png" alt="PDM — From signals towards causality">
+    <div>
+      <h1>Process Dependency Model</h1>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="badge">SDK UI · V1</div>
+    <button id="logout-button" class="auth-logout" type="button" hidden>Logout</button>
+  </div>
+</header>
+<section>
+  <div class="section-title">SYSTEM OVERVIEW</div>
+  <div class="grid summary-grid">
+    <div class="panel runtime-panel">
+      <div class="metric-label">SDK Runtime</div>
+      <div class="metric-value status-text">PDM SDK v1.0</div>
+      <div class="metric-note">PDM Footprint</div>
+      <div class="runtime-footprint">
+        <div class="runtime-metric">
+          <div class="metric-label">CPU</div>
+          <div class="runtime-value" id="footprint-cpu">--</div>
+        </div>
+        <div class="runtime-metric">
+          <div class="metric-label">Resident memory</div>
+          <div class="runtime-value" id="footprint-rss">--</div>
+        </div>
+        <div class="runtime-metric">
+          <div class="metric-label">Threads</div>
+          <div class="runtime-value" id="footprint-threads">--</div>
+        </div>
+      </div>
+      <div class="runtime-footnote">
+        <span id="footprint-status" class="pill">Loading</span>
+        <span id="footprint-detail">Awaiting footprint sample.</span>
+      </div>
+      <div class="runtime-provider-summary">
+        <span class="metric-label">Active Providers</span>
+        <strong class="runtime-provider-count" id="runtime-provider-count">--</strong>
+      </div>
+      <details class="sdk-details runtime-provider-details">
+        <summary>Provider details</summary>
+        <div id="sdk-provider-list">Loading…</div>
+      </details>
+    </div>
+    <div class="panel">
+      <div class="metric-label">Monitored Processes</div>
+      <div class="metric-value" id="overview-monitored">--</div>
+      <div class="metric-note">Currently monitored processes</div>
+    </div>
+    <div class="panel sdk-overview-panel">
+      <div class="metric-label">SDK Information</div>
+      <table class="sdk-info-table">
+        <tbody>
+          <tr><td>SDK Version</td><td id="sdk-version">1.0</td></tr>
+          <tr><td>HTTP interface</td><td><span id="sdk-http-status" class="pill">Connected</span></td></tr>
+          <tr><td>Runtime status</td><td id="sdk-runtime-status">--</td></tr>
+          <tr><td>Kernel capabilities</td><td id="sdk-capability-count">--</td></tr>
+          <tr><td>Runtime PID</td><td id="sdk-pid">--</td></tr>
+          <tr><td>Kernel / Architecture</td><td id="sdk-platform">--</td></tr>
+          <tr><td>Last refresh</td><td id="refresh-time">--</td></tr>
+        </tbody>
+      </table>
+      <details class="sdk-details">
+        <summary>Kernel capability status</summary>
+        <div id="sdk-capability-list">Loading…</div>
+      </details>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="section-title">PROCESS MONITORING</div>
+  <div class="panel">
+    <div class="process-controls">
+      <input id="process-filter" type="search" placeholder="Search all eligible processes by PID, name or path" aria-label="Search processes">
+       <label class="process-sort-label" for="process-sort">Sort</label>
+       <select id="process-sort" aria-label="Sort processes">
+         <option value="cpu">CPU · High to low</option>
+         <option value="rss">RSS · High to low</option>
+       </select>
+      <button id="start-monitoring" disabled>Start Monitoring</button>
+      <span id="process-status" role="status">Loading process inventory…</span>
+    </div>
+    <div class="process-category-note">Applications / Services first · Other userspace processes next · Unknown executable identities hidden · Kernel threads excluded</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Select</th><th>PID</th><th>Process</th><th>Executable</th><th>RSS (MB)</th><th>Threads</th><th>CPU %</th><th>Status</th></tr></thead>
+        <tbody id="inventory-body"><tr><td colspan="9" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="process-pagination">
+      <button id="process-prev" disabled>Previous</button>
+      <span id="process-page" aria-live="polite">Page 1</span>
+      <button id="process-next" disabled>Next</button>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:22px">MONITORED PROCESSES</div>
+  <div class="panel"><div class="table-wrap">
+    <table><thead><tr><th>#</th><th>PID</th><th>Process</th><th>Executable</th><th>Action</th></tr></thead>
+    <tbody id="monitored-body"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table>
+  </div></div>
+</section>
+<section>
+  <div class="section-title">HYPOTHESIS TIMELINE</div>
+  <div class="panel temporal-panel">
+    <div class="temporal-toolbar">
+      <div>
+        <div class="metric-label">Recent pattern observations</div>
+        <div id="temporal-status" class="temporal-status" role="status">Loading temporal graph…</div>
+      </div>
+      <div class="temporal-actions">
+        <button id="temporal-refresh" type="button">Refresh graph</button>
+      </div>
+    </div>
+    <div id="temporal-empty" class="timeline-empty" hidden>
+      <strong>No pattern observations yet</strong>
+      Temporal graph will appear when pattern observations are available.
+    </div>
+    <div id="temporal-viewport" class="temporal-viewport" tabindex="0" aria-label="Scrollable temporal pattern graph">
+      <svg id="temporal-svg" class="temporal-svg" role="img" aria-label="Temporal pattern observations"></svg>
+    </div>
+    <div class="temporal-caption">Links describe adjacent observation membership changes. They do not establish causality.</div>
+    <div id="temporal-detail" class="temporal-detail" aria-live="polite">
+      Select a point to inspect pattern properties.
+    </div>
+  </div>
+</section>
+<div class="footer">
+  <span>PDM · Process Dependency Model</span>
+  <span>Diagnostic data integration pending</span>
+</div>
+</div>
+
+<div id="login-overlay" class="login-overlay" hidden>
+  <form id="login-form" class="login-card" autocomplete="on">
+    <img class="login-logo" src="/assets/pdm-logo.png" alt="PDM logo">
+    <h2>Sign in to PDM</h2>
+    <p class="login-subtitle">Authenticate to access the diagnostic dashboard.</p>
+    <label for="login-username">Username</label>
+    <input id="login-username" name="username" type="text" autocomplete="username" required maxlength="127">
+    <label for="login-password">Password</label>
+    <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+    <button id="login-submit" type="submit">Login</button>
+    <div id="login-error" class="login-error" role="alert" aria-live="polite"></div>
+  </form>
+</div>
+<script src="/assets/dashboard.js" defer></script>
+</body>
+</html>

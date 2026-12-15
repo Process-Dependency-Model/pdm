@@ -1,0 +1,51 @@
+<!--
+  Copyright 2026 Kiran Prasad
+  SPDX-License-Identifier: Apache-2.0
+-->
+
+<pdm>
+
+    <database
+        path="pdm_events.db"/>
+
+    <monitor-manager
+        interval-sec="10"/>
+
+    <health-sampler
+        interval-sec="10"/>
+
+    <signal-engine
+        interval-sec="30"/>
+
+    <detectors>
+
+        <memory-growth
+            min-growth-percent="1.0"
+            min-positive-ratio="0.70"/>
+
+        <thread-growth
+            min-growth="10"
+            min-positive-ratio="0.70"/>
+
+        <cpu-saturation
+            threshold-percent="80.0"
+            min-high-ratio="0.70"/>
+
+        <cpu-starvation
+            delay-threshold-ns="100000"
+            min-high-ratio="0.25"/>
+
+        <io-stall
+            wait-threshold-ratio="0.10"
+            min-high-ratio="0.70"/>
+
+        <network-wait
+            wait-threshold-ratio="0.10"
+            min-high-ratio="0.70"/>
+
+        <futex-block
+            window-sec="300"/>
+
+    </detectors>
+
+</pdm>

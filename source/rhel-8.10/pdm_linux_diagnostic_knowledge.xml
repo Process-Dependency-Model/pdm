@@ -1,0 +1,675 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Copyright 2026 Kiran Prasad
+  SPDX-License-Identifier: Apache-2.0
+-->
+
+<linux_diagnostic_knowledge_catalogue id="PDM_LINUX_DIAGNOSTIC_KNOWLEDGE" version="0.1" status="INITIAL_CURATED_DRAFT" schema_version="1">
+  <catalogue_metadata>
+    <purpose>Offer possible Linux diagnostic relevance for observed PDM signal combinations; not root-cause determination.</purpose>
+    <matching_model>An entry may provide co-occurrence and/or ordered-sequence guidance. Apply only when signal structure and declared match semantics are satisfied.</matching_model>
+    <default_match_semantics>CONTAINS</default_match_semantics>
+    <interpretation_guardrail>Observational association and temporal order do not establish causation.</interpretation_guardrail>
+    <acceptance_note>Entries are draft guidance. Signal definitions and scope must be reconciled with the implemented detectors; combination claims require further review before being represented as established/common signatures.</acceptance_note>
+  </catalogue_metadata>
+  <signal_definitions>
+    <signal id="MEMORY_GROWTH">
+      <description>Process-level memory usage grew over the observation window. Growth alone does not establish a leak; investigate allocation, retention, workload changes and memory pressure.</description>
+      <scope_status>VERIFY_AGAINST_IMPLEMENTATION</scope_status>
+      <measurement_semantics>See implemented detector; define metric, threshold, aggregation, and window before production acceptance.</measurement_semantics>
+    </signal>
+    <signal id="THREAD_GROWTH">
+      <description>The observed process thread count grew. This may reflect workload scaling or thread lifecycle behavior; it does not by itself establish a thread leak.</description>
+      <scope_status>VERIFY_AGAINST_IMPLEMENTATION</scope_status>
+      <measurement_semantics>See implemented detector; define metric, threshold, aggregation, and window before production acceptance.</measurement_semantics>
+    </signal>
+    <signal id="FUTEX_BLOCK">
+      <description>Futex-related blocking was observed. Futexes underpin common user-space synchronization primitives; the observation warrants examination of wait duration, owner/contender context and lock behavior.</description>
+      <scope_status>VERIFY_AGAINST_IMPLEMENTATION</scope_status>
+      <measurement_semantics>See implemented detector; define metric, threshold, aggregation, and window before production acceptance.</measurement_semantics>
+    </signal>
+    <signal id="CPU_STARVATION">
+      <description>The monitored task or process accumulated runnable scheduling delay according to PDM's detector. Interpret magnitude and aggregation scope before attributing it to system-wide CPU shortage.</description>
+      <scope_status>VERIFY_AGAINST_IMPLEMENTATION</scope_status>
+      <measurement_semantics>See implemented detector; define metric, threshold, aggregation, and window before production acceptance.</measurement_semantics>
+    </signal>
+    <signal id="IO_STALL">
+      <description>PDM observed its defined I/O-wait evidence. This warrants inspection of the exact hook semantics, thread scope, storage path and corroborating I/O pressure/latency.</description>
+      <scope_status>VERIFY_AGAINST_IMPLEMENTATION</scope_status>
+      <measurement_semantics>See implemented detector; define metric, threshold, aggregation, and window before production acceptance.</measurement_semantics>
+    </signal>
+    <signal id="NETWORK_WAIT">
+      <description>PDM observed its defined network-wait evidence. This warrants inspection of the socket wait condition, direction, duration and application/remote dependency context.</description>
+      <scope_status>VERIFY_AGAINST_IMPLEMENTATION</scope_status>
+      <measurement_semantics>See implemented detector; define metric, threshold, aggregation, and window before production acceptance.</measurement_semantics>
+    </signal>
+    <signal id="CPU_SATURATION">
+      <description>PDM's defined CPU saturation metric crossed its detector criterion. Its meaning depends on whether it is process-, cgroup- or system-scoped; saturation is not interchangeable with CPU utilization.</description>
+      <scope_status>VERIFY_AGAINST_IMPLEMENTATION</scope_status>
+      <measurement_semantics>See implemented detector; define metric, threshold, aggregation, and window before production acceptance.</measurement_semantics>
+    </signal>
+  </signal_definitions>
+  <reference_catalogue>
+    <reference id="REF_PROC">
+      <title>Linux kernel documentation: The /proc Filesystem</title>
+      <url>https://docs.kernel.org/filesystems/proc.html</url>
+      <supports>Process/task status and accounting interfaces; supports resource and task-observation context, not every PDM-specific detector interpretation.</supports>
+    </reference>
+    <reference id="REF_FUTEX">
+      <title>Linux man-pages: futex(7)</title>
+      <url>https://man7.org/linux/man-pages/man7/futex.7.html</url>
+      <supports>Futexes are building blocks for user-space synchronization; futex waits can support synchronization investigation, but do not alone prove lock contention or deadlock.</supports>
+    </reference>
+    <reference id="REF_PSI">
+      <title>Linux kernel documentation: Pressure Stall Information</title>
+      <url>https://docs.kernel.org/accounting/psi.html</url>
+      <supports>Resource contention can cause latency and throughput impacts; PSI measures CPU, memory and I/O stall pressure at supported scopes.</supports>
+    </reference>
+    <reference id="REF_USE">
+      <title>Brendan Gregg: The USE Method</title>
+      <url>https://www.brendangregg.com/usemethod.html</url>
+      <supports>Diagnostic framework for utilization, saturation and errors; supports investigation directions rather than PDM signature prevalence.</supports>
+    </reference>
+    <reference id="REF_TSA">
+      <title>Brendan Gregg: Thread State Analysis</title>
+      <url>https://www.brendangregg.com/tsamethod.html</url>
+      <supports>Framework for examining thread states and wait behavior; does not validate arbitrary PDM signal sequences.</supports>
+    </reference>
+    <reference id="REF_NET">
+      <title>Linux kernel documentation: Networking</title>
+      <url>https://docs.kernel.org/networking/index.html</url>
+      <supports>Background for Linux networking behavior; exact PDM NETWORK_WAIT interpretation depends on its instrumentation and aggregation.</supports>
+    </reference>
+  </reference_catalogue>
+  <entries>
+    <entry id="S001" kind="SINGLE_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>MEMORY_GROWTH</signal>
+        </signals>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Process-level memory usage grew over the observation window. Growth alone does not establish a leak; investigate allocation, retention, workload changes and memory pressure.</co_occurrence>
+      </diagnostic_relevance>
+      <limitations>Signal semantics must be reconciled with the implemented detector and its scope.</limitations>
+      <references>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_PSI"/>
+      </references>
+    </entry>
+    <entry id="S002" kind="SINGLE_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>THREAD_GROWTH</signal>
+        </signals>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>The observed process thread count grew. This may reflect workload scaling or thread lifecycle behavior; it does not by itself establish a thread leak.</co_occurrence>
+      </diagnostic_relevance>
+      <limitations>Signal semantics must be reconciled with the implemented detector and its scope.</limitations>
+      <references>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_TSA"/>
+      </references>
+    </entry>
+    <entry id="S003" kind="SINGLE_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>FUTEX_BLOCK</signal>
+        </signals>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Futex-related blocking was observed. Futexes underpin common user-space synchronization primitives; the observation warrants examination of wait duration, owner/contender context and lock behavior.</co_occurrence>
+      </diagnostic_relevance>
+      <limitations>Signal semantics must be reconciled with the implemented detector and its scope.</limitations>
+      <references>
+        <reference ref_id="REF_FUTEX"/>
+      </references>
+    </entry>
+    <entry id="S004" kind="SINGLE_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_STARVATION</signal>
+        </signals>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>The monitored task or process accumulated runnable scheduling delay according to PDM's detector. Interpret magnitude and aggregation scope before attributing it to system-wide CPU shortage.</co_occurrence>
+      </diagnostic_relevance>
+      <limitations>Signal semantics must be reconciled with the implemented detector and its scope.</limitations>
+      <references>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+      </references>
+    </entry>
+    <entry id="S005" kind="SINGLE_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>IO_STALL</signal>
+        </signals>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>PDM observed its defined I/O-wait evidence. This warrants inspection of the exact hook semantics, thread scope, storage path and corroborating I/O pressure/latency.</co_occurrence>
+      </diagnostic_relevance>
+      <limitations>Signal semantics must be reconciled with the implemented detector and its scope.</limitations>
+      <references>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="S006" kind="SINGLE_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>NETWORK_WAIT</signal>
+        </signals>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>PDM observed its defined network-wait evidence. This warrants inspection of the socket wait condition, direction, duration and application/remote dependency context.</co_occurrence>
+      </diagnostic_relevance>
+      <limitations>Signal semantics must be reconciled with the implemented detector and its scope.</limitations>
+      <references>
+        <reference ref_id="REF_NET"/>
+      </references>
+    </entry>
+    <entry id="S007" kind="SINGLE_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+        </signals>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>PDM's defined CPU saturation metric crossed its detector criterion. Its meaning depends on whether it is process-, cgroup- or system-scoped; saturation is not interchangeable with CPU utilization.</co_occurrence>
+      </diagnostic_relevance>
+      <limitations>Signal semantics must be reconciled with the implemented detector and its scope.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_PSI"/>
+      </references>
+    </entry>
+    <entry id="P001" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+          <signal>CPU_STARVATION</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_SATURATION</signal>
+            <signal>CPU_STARVATION</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">CPU_STARVATION</signal>
+            <signal position="2">CPU_SATURATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Runnable scheduling delay observed alongside CPU saturation warrants investigation of CPU demand, placement/affinity, quotas and competing workload. Check that the saturation metric's scope overlaps the delayed task.</co_occurrence>
+        <sequence>When the signals are observed in this order, use the temporal order to prioritize investigation, but do not infer a causal progression from ordering alone. Runnable scheduling delay observed alongside CPU saturation warrants investigation of CPU demand, placement/affinity, quotas and competing workload. Check that the saturation metric's scope overlaps the delayed task.</sequence>
+      </diagnostic_relevance>
+      <limitations>Diagnostic guidance candidate; the cited material supports investigation concepts, not prevalence or validation of this exact PDM combination.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="P002" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>MEMORY_GROWTH</signal>
+          <signal>THREAD_GROWTH</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>MEMORY_GROWTH</signal>
+            <signal>THREAD_GROWTH</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">THREAD_GROWTH</signal>
+            <signal position="2">MEMORY_GROWTH</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Concurrent thread and memory growth warrants investigation of workload expansion, per-thread resource cost, allocation/retention and thread lifecycle. Neither signal alone establishes a leak.</co_occurrence>
+        <sequence>When the signals are observed in this order, use the temporal order to prioritize investigation, but do not infer a causal progression from ordering alone. Concurrent thread and memory growth warrants investigation of workload expansion, per-thread resource cost, allocation/retention and thread lifecycle. Neither signal alone establishes a leak.</sequence>
+      </diagnostic_relevance>
+      <limitations>Diagnostic guidance candidate; the cited material supports investigation concepts, not prevalence or validation of this exact PDM combination.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="P003" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>FUTEX_BLOCK</signal>
+          <signal>THREAD_GROWTH</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>FUTEX_BLOCK</signal>
+            <signal>THREAD_GROWTH</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">THREAD_GROWTH</signal>
+            <signal position="2">FUTEX_BLOCK</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Thread growth alongside futex blocking warrants investigation of synchronization wait behavior and whether additional threads are making progress, waiting, or contending.</co_occurrence>
+        <sequence>When the signals are observed in this order, use the temporal order to prioritize investigation, but do not infer a causal progression from ordering alone. Thread growth alongside futex blocking warrants investigation of synchronization wait behavior and whether additional threads are making progress, waiting, or contending.</sequence>
+      </diagnostic_relevance>
+      <limitations>Diagnostic guidance candidate; the cited material supports investigation concepts, not prevalence or validation of this exact PDM combination.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="P004" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_STARVATION</signal>
+          <signal>FUTEX_BLOCK</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_STARVATION</signal>
+            <signal>FUTEX_BLOCK</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">FUTEX_BLOCK</signal>
+            <signal position="2">CPU_STARVATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Futex blocking and runnable scheduling delay may reflect different threads or phases. Inspect per-thread evidence before inferring a relationship between synchronization and scheduler delay.</co_occurrence>
+        <sequence>When the signals are observed in this order, use the temporal order to prioritize investigation, but do not infer a causal progression from ordering alone. Futex blocking and runnable scheduling delay may reflect different threads or phases. Inspect per-thread evidence before inferring a relationship between synchronization and scheduler delay.</sequence>
+      </diagnostic_relevance>
+      <limitations>Diagnostic guidance candidate; the cited material supports investigation concepts, not prevalence or validation of this exact PDM combination.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="P005" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_STARVATION</signal>
+          <signal>IO_STALL</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_STARVATION</signal>
+            <signal>IO_STALL</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">IO_STALL</signal>
+            <signal position="2">CPU_STARVATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>I/O-related waiting and runnable scheduling delay warrant investigation of task/thread distribution, critical path and whether the observations refer to the same workload scope.</co_occurrence>
+        <sequence>When the signals are observed in this order, use the temporal order to prioritize investigation, but do not infer a causal progression from ordering alone. I/O-related waiting and runnable scheduling delay warrant investigation of task/thread distribution, critical path and whether the observations refer to the same workload scope.</sequence>
+      </diagnostic_relevance>
+      <limitations>Diagnostic guidance candidate; the cited material supports investigation concepts, not prevalence or validation of this exact PDM combination.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="P006" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_STARVATION</signal>
+          <signal>NETWORK_WAIT</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_STARVATION</signal>
+            <signal>NETWORK_WAIT</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">NETWORK_WAIT</signal>
+            <signal position="2">CPU_STARVATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Network-related waiting alongside runnable scheduling delay warrants checking thread-level separation, request concurrency, scheduling constraints and remote-service dependencies.</co_occurrence>
+        <sequence>When the signals are observed in this order, use the temporal order to prioritize investigation, but do not infer a causal progression from ordering alone. Network-related waiting alongside runnable scheduling delay warrants checking thread-level separation, request concurrency, scheduling constraints and remote-service dependencies.</sequence>
+      </diagnostic_relevance>
+      <limitations>Diagnostic guidance candidate; the cited material supports investigation concepts, not prevalence or validation of this exact PDM combination.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="P007" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+          <signal>IO_STALL</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_SATURATION</signal>
+            <signal>IO_STALL</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">IO_STALL</signal>
+            <signal position="2">CPU_SATURATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>I/O-related waiting and CPU saturation can coexist when different threads or workloads are active. Investigate CPU consumers, I/O latency and scope before treating them as one bottleneck.</co_occurrence>
+        <sequence>When the signals are observed in this order, use the temporal order to prioritize investigation, but do not infer a causal progression from ordering alone. I/O-related waiting and CPU saturation can coexist when different threads or workloads are active. Investigate CPU consumers, I/O latency and scope before treating them as one bottleneck.</sequence>
+      </diagnostic_relevance>
+      <limitations>Diagnostic guidance candidate; the cited material supports investigation concepts, not prevalence or validation of this exact PDM combination.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="P008" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+          <signal>NETWORK_WAIT</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_SATURATION</signal>
+            <signal>NETWORK_WAIT</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">NETWORK_WAIT</signal>
+            <signal position="2">CPU_SATURATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Network waiting and CPU saturation may reflect distinct work (for example, some threads waiting while others process requests). Inspect CPU consumers and socket-level evidence.</co_occurrence>
+        <sequence>When the signals are observed in this order, use the temporal order to prioritize investigation, but do not infer a causal progression from ordering alone. Network waiting and CPU saturation may reflect distinct work (for example, some threads waiting while others process requests). Inspect CPU consumers and socket-level evidence.</sequence>
+      </diagnostic_relevance>
+      <limitations>Diagnostic guidance candidate; the cited material supports investigation concepts, not prevalence or validation of this exact PDM combination.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+      </references>
+    </entry>
+    <entry id="T001" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+          <signal>CPU_STARVATION</signal>
+          <signal>THREAD_GROWTH</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_SATURATION</signal>
+            <signal>CPU_STARVATION</signal>
+            <signal>THREAD_GROWTH</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">THREAD_GROWTH</signal>
+            <signal position="2">CPU_SATURATION</signal>
+            <signal position="3">CPU_STARVATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Thread growth, CPU saturation and runnable scheduling delay together warrant examining workload expansion, runnable demand, CPU placement/quotas and which threads experience delay.</co_occurrence>
+        <sequence>If thread growth is observed before CPU saturation and scheduling delay, investigate whether workload expansion contributed to demand; temporal order alone does not establish causation.</sequence>
+      </diagnostic_relevance>
+      <limitations>Exploratory diagnostic guidance. This exact three-signal combination/sequence is not asserted to be a common or validated Linux failure signature.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_NET"/>
+      </references>
+    </entry>
+    <entry id="T002" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>FUTEX_BLOCK</signal>
+          <signal>MEMORY_GROWTH</signal>
+          <signal>THREAD_GROWTH</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>FUTEX_BLOCK</signal>
+            <signal>MEMORY_GROWTH</signal>
+            <signal>THREAD_GROWTH</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">MEMORY_GROWTH</signal>
+            <signal position="2">THREAD_GROWTH</signal>
+            <signal position="3">FUTEX_BLOCK</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Memory and thread growth alongside futex blocking warrant investigation of workload scaling, thread lifecycle, synchronization progress and memory retention.</co_occurrence>
+        <sequence>If memory growth precedes thread growth and futex blocking, inspect the allocation and thread lifecycle timeline; this order is a lead, not a recognized causal signature.</sequence>
+      </diagnostic_relevance>
+      <limitations>Exploratory diagnostic guidance. This exact three-signal combination/sequence is not asserted to be a common or validated Linux failure signature.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_NET"/>
+      </references>
+    </entry>
+    <entry id="T003" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+          <signal>MEMORY_GROWTH</signal>
+          <signal>THREAD_GROWTH</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_SATURATION</signal>
+            <signal>MEMORY_GROWTH</signal>
+            <signal>THREAD_GROWTH</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">MEMORY_GROWTH</signal>
+            <signal position="2">THREAD_GROWTH</signal>
+            <signal position="3">CPU_SATURATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Concurrent memory growth, thread growth and CPU saturation warrant checking workload expansion and resource consumption, while identifying whether these observations share process/cgroup/system scope.</co_occurrence>
+        <sequence>If memory growth, then thread growth, then CPU saturation are observed, inspect workload changes and CPU consumers around each transition; do not assume the earlier signals caused the later one.</sequence>
+      </diagnostic_relevance>
+      <limitations>Exploratory diagnostic guidance. This exact three-signal combination/sequence is not asserted to be a common or validated Linux failure signature.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_NET"/>
+      </references>
+    </entry>
+    <entry id="T004" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+          <signal>CPU_STARVATION</signal>
+          <signal>FUTEX_BLOCK</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_SATURATION</signal>
+            <signal>CPU_STARVATION</signal>
+            <signal>FUTEX_BLOCK</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">CPU_STARVATION</signal>
+            <signal position="2">FUTEX_BLOCK</signal>
+            <signal position="3">CPU_SATURATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Scheduling delay, futex blocking and CPU saturation require thread-resolved analysis: blocked threads cannot simultaneously be runnable, so these signals may represent different threads or time intervals.</co_occurrence>
+        <sequence>For this ordered sequence, inspect whether each transition represents different threads or phases; do not interpret the sequence as one thread progressing through mutually exclusive states without corroboration.</sequence>
+      </diagnostic_relevance>
+      <limitations>Exploratory diagnostic guidance. This exact three-signal combination/sequence is not asserted to be a common or validated Linux failure signature.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_NET"/>
+      </references>
+    </entry>
+    <entry id="T005" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+          <signal>CPU_STARVATION</signal>
+          <signal>IO_STALL</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_SATURATION</signal>
+            <signal>CPU_STARVATION</signal>
+            <signal>IO_STALL</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">IO_STALL</signal>
+            <signal position="2">CPU_STARVATION</signal>
+            <signal position="3">CPU_SATURATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>I/O-related waiting with scheduling delay and CPU saturation warrants separating I/O-waiting threads from runnable delayed threads and identifying CPU consumers.</co_occurrence>
+        <sequence>If I/O wait is followed by scheduling delay and CPU saturation, inspect thread identity and workload phases; this may be a multi-bottleneck timeline rather than a causal chain.</sequence>
+      </diagnostic_relevance>
+      <limitations>Exploratory diagnostic guidance. This exact three-signal combination/sequence is not asserted to be a common or validated Linux failure signature.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_NET"/>
+      </references>
+    </entry>
+    <entry id="T006" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_SATURATION</signal>
+          <signal>CPU_STARVATION</signal>
+          <signal>NETWORK_WAIT</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_SATURATION</signal>
+            <signal>CPU_STARVATION</signal>
+            <signal>NETWORK_WAIT</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">NETWORK_WAIT</signal>
+            <signal position="2">CPU_STARVATION</signal>
+            <signal position="3">CPU_SATURATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>Network waiting, scheduling delay and CPU saturation warrant separating socket-waiting tasks from runnable delayed tasks and identifying which work consumes CPU.</co_occurrence>
+        <sequence>If network wait precedes scheduling delay and CPU saturation, examine request phases, thread identity and CPU consumers; the ordering alone does not establish a network-to-CPU causal path.</sequence>
+      </diagnostic_relevance>
+      <limitations>Exploratory diagnostic guidance. This exact three-signal combination/sequence is not asserted to be a common or validated Linux failure signature.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_NET"/>
+      </references>
+    </entry>
+    <entry id="T007" kind="MULTI_SIGNAL" status="DRAFT">
+      <pattern>
+        <match_semantics>CONTAINS</match_semantics>
+        <signals>
+          <signal>CPU_STARVATION</signal>
+          <signal>IO_STALL</signal>
+          <signal>NETWORK_WAIT</signal>
+        </signals>
+        <relationships>
+          <relationship type="CO_OCCURRENCE">
+            <signal>CPU_STARVATION</signal>
+            <signal>IO_STALL</signal>
+            <signal>NETWORK_WAIT</signal>
+          </relationship>
+          <relationship type="SEQUENCE">
+            <signal position="1">IO_STALL</signal>
+            <signal position="2">NETWORK_WAIT</signal>
+            <signal position="3">CPU_STARVATION</signal>
+          </relationship>
+        </relationships>
+      </pattern>
+      <diagnostic_relevance>
+        <co_occurrence>I/O-related and network-related waiting alongside scheduling delay warrant investigation of wait attribution, thread identity, dependency paths and whether the waits are concurrent or sequential.</co_occurrence>
+        <sequence>If I/O waiting, network waiting and scheduling delay appear in this order, use it to navigate the timeline while verifying the actual threads and blocking conditions.</sequence>
+      </diagnostic_relevance>
+      <limitations>Exploratory diagnostic guidance. This exact three-signal combination/sequence is not asserted to be a common or validated Linux failure signature.</limitations>
+      <references>
+        <reference ref_id="REF_USE"/>
+        <reference ref_id="REF_TSA"/>
+        <reference ref_id="REF_PSI"/>
+        <reference ref_id="REF_PROC"/>
+        <reference ref_id="REF_NET"/>
+      </references>
+    </entry>
+  </entries>
+</linux_diagnostic_knowledge_catalogue>
