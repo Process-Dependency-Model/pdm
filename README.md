@@ -20,12 +20,12 @@ Traditional monitoring tools are valuable for collecting and visualising metrics
 
 PDM follows a diagnostic pipeline:
 
-**Evidence → Signals → Patterns → Hypotheses**
+**Evidence → Signals → Patterns → Interpretation**
 
 - **Evidence:** Collects process and kernel-level information using eBPF and other lightweight system observations.
 - **Signals:** Identifies relevant behavioural conditions from the collected evidence.
 - **Patterns:** Correlates signals temporally to identify relationships and recurring behaviour.
-- **Hypotheses:** Presents diagnostic hypotheses with associated strength or confidence to guide further investigation.
+- **Interpretation:** Presents diagnostic interpretation with associated strength or confidence to guide further investigation.
 
 PDM is designed to assist troubleshooting. Its hypotheses are diagnostic leads, not guaranteed root-cause determinations.
 
@@ -68,10 +68,11 @@ PDM V1 provides separately built and tested archives for:
 
 | Distribution | Version | Architecture |
 |---|---|---|
-| Ubuntu Server | 24.04.4 LTS | x86_64 |
+| Ubuntu Server | 24.04.4 LTS and above | x86_64 |
 | Red Hat Enterprise Linux | 8.10 | x86_64 |
-| Red Hat Enterprise Linux | 9.9 | x86_64 |
+| Red Hat Enterprise Linux | 9.9 and above| x86_64 |
 
+Red Hat Enterprise Linux 9.9 is compatible with Oracle Linux 9.7 and above, SLES 15 SP7 and above.
 Use the build corresponding to your Linux distribution. Compiled binaries are not interchangeable across these environments.
 
 ## Documentation
